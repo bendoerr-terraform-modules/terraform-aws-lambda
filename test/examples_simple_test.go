@@ -18,6 +18,7 @@ import (
 )
 
 func TestDefaults(t *testing.T) {
+	ctx := context.Background()
 	// Setup terratest
 	rootFolder := "../"
 	terraformFolderRelativeToRoot := "examples/simple"
@@ -26,21 +27,21 @@ func TestDefaults(t *testing.T) {
 
 	terraformOptions := &terraform.Options{
 		TerraformDir: tempTestFolder,
-		Upgrade:      true,
+		Upgrade:      false,
 		NoColor:      os.Getenv("CI") == "true",
 		Vars: map[string]interface{}{
-			"namespace": strings.ToLower(random.UniqueId()),
+			"namespace": strings.ToLower(random.UniqueID()),
 		},
 	}
 
 	// At the end of the test, run `terraform destroy` to clean up any resources that were created
-	defer terraform.Destroy(t, terraformOptions)
+	defer terraform.DestroyContext(t, ctx, terraformOptions)
 
 	// This will run `terraform init` and `terraform apply` and fail the test if there are any errors
-	terraform.InitAndApply(t, terraformOptions)
+	terraform.InitAndApplyContext(t, ctx, terraformOptions)
 
 	// Print out the Terraform Output values
-	_, _ = pretty.Print(terraform.OutputAll(t, terraformOptions))
+	_, _ = pretty.Print(terraform.OutputAllContext(t, ctx, terraformOptions))
 
 	// AWS Session
 	sessionConfig, err := config.LoadDefaultConfig(
@@ -55,7 +56,7 @@ func TestDefaults(t *testing.T) {
 	lambdaClient := lambda.NewFromConfig(sessionConfig)
 
 	// Fetch the Lambda function ARN from the Terraform output
-	lambdaFunctionArn := terraform.Output(t, terraformOptions, "lambda_function_arn")
+	lambdaFunctionArn := terraform.OutputContext(t, ctx, terraformOptions, "lambda_function_arn")
 
 	// Invoke the Lambda function
 	payload := []byte("{}") // empty object as event
@@ -80,7 +81,7 @@ func TestDefaults(t *testing.T) {
 	t.Log("Lambda function invoked successfully with the expected output")
 }
 
-func makediff(want interface{}, got interface{}) string {
+func makediff(want, got interface{}) string {
 	s := fmt.Sprintf("\nwant: %# v", pretty.Formatter(want))
 	s = fmt.Sprintf("%s\ngot: %# v", s, pretty.Formatter(got))
 	diffs := pretty.Diff(want, got)
