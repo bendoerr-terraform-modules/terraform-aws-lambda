@@ -81,7 +81,7 @@ func TestDefaults(t *testing.T) {
 	t.Log("Lambda function invoked successfully with the expected output")
 }
 
-func makediff(want interface{}, got interface{}) string {
+func makediff(want, got interface{}) string {
 	s := fmt.Sprintf("\nwant: %# v", pretty.Formatter(want))
 	s = fmt.Sprintf("%s\ngot: %# v", s, pretty.Formatter(got))
 	diffs := pretty.Diff(want, got)
