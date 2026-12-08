@@ -83,6 +83,8 @@ jobs:
 
       - name: Set up Terraform
         uses: step-security/setup-terraform@856d52e2f56619a4928ffc98bf60837d96a8e682 # v4.0.1
+        with:
+          terraform_version: "1.17.3"
 
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
